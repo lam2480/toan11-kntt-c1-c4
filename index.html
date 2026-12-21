@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cẩm Nang & Trò Chơi Toán 11 - Kết Nối Tri Thức</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font Inter & Font Awesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Cấu hình và tải MathJax để hiển thị công thức toán học (Equation) chuẩn SGK -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)'], ['$', '$']],
+                displayMath: [['\\[', '\\]'], ['$$', '$$']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #e0e7ff 50%, #f8fafc 100%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 10px 25px -5px rgba(30, 58, 138, 0.08), 0 8px 10px -6px rgba(30, 58, 138, 0.04);
+        }
+        .formula-box {
+            background: #f8fafc;
+            border-left: 4px solid #3b82f6;
+            font-family: 'Inter', sans-serif;
+            overflow-x: auto;
+        }
+        mjx-container {
+            font-size: 1.05em !important;
+        }
+        @keyframes pulse-fast {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .timer-danger {
+            animation: pulse-fast 0.8s infinite;
+            color: #ef4444;
+        }
+        .btn-bubble {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .btn-bubble:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(59, 130, 246, 0.25);
+        }
+        .btn-bubble:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased p-3 sm:p-6">
+
+    <!-- Container chính -->
+    <div class="max-w-5xl mx-auto">
+        <!-- Header -->
+        <header class="glass-card rounded-3xl p-5 sm:p-7 mb-6 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4 text-center md:text-left">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-500 text-white flex items-center justify-center text-2xl shadow-lg shrink-0">
+                    <i class="fa-solid fa-square-root-variable"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-indigo-700 to-blue-600">
+                        Toán Lớp 11 - Kết Nối Tri Thức
+                    </h1>
+                    <p class="text-sm text-slate-500 font-medium">Cẩm nang Lý thuyết (Chương 1 – 4) & Đấu trường Trắc nghiệm (20 câu)</p>
+                </div>
+            </div>
+
+            <!-- Thanh chuyển đổi Tab -->
+            <div class="flex bg-slate-100 p-1.5 rounded-2xl w-full md:w-auto">
+                <button id="tab-theory" onclick="switchTab('theory')" class="flex-1 md:flex-none px-5 py-2.5 rounded-xl text-sm font-bold transition-all bg-white text-indigo-700 shadow-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-book-open"></i> Lý thuyết
+                </button>
+                <button id="tab-game" onclick="switchTab('game')" class="flex-1 md:flex-none px-5 py-2.5 rounded-xl text-sm font-bold transition-all text-slate-600 hover:text-indigo-600 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-gamepad"></i> Trò chơi ôn tập
+                </button>
+            </div>
+        </header>
+
+        <!-- KHU VỰC 1: TỔNG HỢP LÝ THUYẾT -->
+        <main id="view-theory" class="space-y-6">
+            <!-- Nút chọn chương -->
+            <div class="flex flex-wrap gap-2 justify-center sm:justify-start">
+                <button onclick="showChapter(1)" id="btn-ch-1" class="px-4 py-2 rounded-xl font-bold text-sm transition-all bg-indigo-600 text-white shadow-md">Chương 1: Lượng giác</button>
+                <button onclick="showChapter(2)" id="btn-ch-2" class="px-4 py-2 rounded-xl font-bold text-sm transition-all bg-white text-slate-600 hover:bg-indigo-50 border border-slate-200">Chương 2: Dãy số - CSC - CSN</button>
+                <button onclick="showChapter(3)" id="btn-ch-3" class="px-4 py-2 rounded-xl font-bold text-sm transition-all bg-white text-slate-600 hover:bg-indigo-50 border border-slate-200">Chương 3: Thống kê ghép nhóm</button>
+                <button onclick="showChapter(4)" id="btn-ch-4" class="px-4 py-2 rounded-xl font-bold text-sm transition-all bg-white text-slate-600 hover:bg-indigo-50 border border-slate-200">Chương 4: Quan hệ song song</button>
+            </div>
+
+            <!-- Nội dung chi tiết của chương -->
+            <div id="chapter-content" class="glass-card rounded-3xl p-5 sm:p-8 transition-all">
+                <!-- Nội dung sẽ được render bằng JS -->
+            </div>
+        </main>
+
+        <!-- KHU VỰC 2: TRÒ CHƠI ÔN TẬP (QUIZ ARENA) -->
+        <main id="view-game" class="hidden">
+            <!-- Màn hình bắt đầu -->
+            <div id="game-start" class="glass-card rounded-3xl p-6 sm:p-10 text-center max-w-2xl mx-auto">
+                <div class="w-20 h-20 mx-auto mb-5 rounded-3xl bg-gradient-to-tr from-amber-400 to-orange-500 text-white flex items-center justify-center text-4xl shadow-lg">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-3">Thử Thách Tái Hiện Kiến Thức</h2>
+                <p class="text-slate-600 mb-6">Chọn phạm vi câu hỏi để bắt đầu trò chơi. Trả lời nhanh và liên tiếp đúng để nhân điểm thưởng (Streak)!</p>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8 text-left">
+                    <label class="flex items-center gap-3 p-3 rounded-xl border-2 border-indigo-100 bg-white cursor-pointer hover:border-indigo-400 transition">
+                        <input type="radio" name="quiz-scope" value="all" checked class="w-5 h-5 text-indigo-600">
+                        <span class="font-semibold text-slate-700">Tổng hợp cả 4 Chương (20 câu)</span>
+                    </label>
+                    <label class="flex items-center gap-3 p-3 rounded-xl border-2 border-indigo-100 bg-white cursor-pointer hover:border-indigo-400 transition">
+                        <input type="radio" name="quiz-scope" value="1" class="w-5 h-5 text-indigo-600">
+                        <span class="font-semibold text-slate-700">Chương 1: Lượng giác (5 câu)</span>
+                    </label>
+                    <label class="flex items-center gap-3 p-3 rounded-xl border-2 border-indigo-100 bg-white cursor-pointer hover:border-indigo-400 transition">
+                        <input type="radio" name="quiz-scope" value="2" class="w-5 h-5 text-indigo-600">
+                        <span class="font-semibold text-slate-700">Chương 2: Dãy số, CSC, CSN (5 câu)</span>
+                    </label>
+                    <label class="flex items-center gap-3 p-3 rounded-xl border-2 border-indigo-100 bg-white cursor-pointer hover:border-indigo-400 transition">
+                        <input type="radio" name="quiz-scope" value="3" class="w-5 h-5 text-indigo-600">
+                        <span class="font-semibold text-slate-700">Chương 3: Thống kê ghép nhóm (5 câu)</span>
+                    </label>
+                    <label class="flex items-center gap-3 p-3 rounded-xl border-2 border-indigo-100 bg-white cursor-pointer hover:border-indigo-400 transition sm:col-span-2">
+                        <input type="radio" name="quiz-scope" value="4" class="w-5 h-5 text-indigo-600">
+                        <span class="font-semibold text-slate-700">Chương 4: Quan hệ song song trong không gian (5 câu)</span>
+                    </label>
+                </div>
+
+                <button onclick="startGame()" class="btn-bubble px-10 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-extrabold text-lg shadow-xl flex items-center gap-3 mx-auto">
+                    <i class="fa-solid fa-play"></i> BẮT ĐẦU CHƠI NGAY
+                </button>
+            </div>
+
+            <!-- Màn hình đang chơi -->
+            <div id="game-play" class="hidden glass-card rounded-3xl p-5 sm:p-8 max-w-3xl mx-auto">
+                <!-- Thanh trạng thái -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b border-slate-200">
+                    <div class="flex items-center gap-3">
+                        <span class="px-3 py-1 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-sm">
+                            Câu <span id="q-current">1</span>/<span id="q-total">20</span>
+                        </span>
+                        <span id="q-chapter-tag" class="px-3 py-1 rounded-lg bg-slate-100 text-slate-600 font-semibold text-xs">
+                            Chương 1
+                        </span>
+                    </div>
+                    
+                    <div class="flex items-center gap-4">
+                        <div class="flex items-center gap-1.5 text-amber-500 font-bold text-sm">
+                            <i class="fa-solid fa-fire"></i> Streak: <span id="stat-streak">0</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-indigo-600 font-bold text-sm">
+                            <i class="fa-solid fa-star"></i> Điểm: <span id="stat-score">0</span>
+                        </div>
+                        <div id="stat-timer-box" class="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-100 font-extrabold text-slate-700">
+                            <i class="fa-regular fa-clock"></i> <span id="stat-timer">25</span>s
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Câu hỏi -->
+                <div id="q-text" class="text-lg sm:text-xl font-bold text-slate-800 mb-6 leading-relaxed">
+                    Nội dung câu hỏi?
+                </div>
+
+                <!-- Các đáp án -->
+                <div id="q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                    <!-- Render JS -->
+                </div>
+
+                <!-- Hộp giải thích sau khi chọn -->
+                <div id="q-feedback" class="hidden p-4 rounded-xl mb-6 text-sm leading-relaxed border">
+                    <div id="q-feedback-title" class="font-bold mb-1"></div>
+                    <div id="q-feedback-text"></div>
+                </div>
+
+                <!-- Nút hành động dưới -->
+                <div class="flex justify-between items-center pt-2">
+                    <button onclick="resetToStart()" class="text-sm font-semibold text-slate-500 hover:text-slate-700">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> Thoát
+                    </button>
+                    <button id="btn-next" onclick="nextQuestion()" class="hidden btn-bubble px-6 py-2.5 rounded-xl bg-indigo-600 text-white font-bold shadow-md">
+                        Câu tiếp theo <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Màn hình kết quả -->
+            <div id="game-result" class="hidden glass-card rounded-3xl p-8 text-center max-w-xl mx-auto">
+                <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-tr from-emerald-400 to-teal-500 text-white flex items-center justify-center text-5xl shadow-lg">
+                    <i class="fa-solid fa-award"></i>
+                </div>
+                <h2 class="text-2xl font-extrabold text-slate-800 mb-2">Hoàn Thành Thử Thách!</h2>
+                <p id="res-message" class="text-slate-600 mb-6">Bạn đã hoàn thành xuất sắc bài ôn tập.</p>
+
+                <div class="grid grid-cols-3 gap-3 mb-8">
+                    <div class="p-3 rounded-2xl bg-indigo-50">
+                        <div class="text-2xl font-extrabold text-indigo-700" id="res-score">0</div>
+                        <div class="text-xs font-semibold text-slate-500">Tổng điểm</div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-emerald-50">
+                        <div class="text-2xl font-extrabold text-emerald-600" id="res-correct">0/20</div>
+                        <div class="text-xs font-semibold text-slate-500">Câu đúng</div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-amber-50">
+                        <div class="text-2xl font-extrabold text-amber-600" id="res-accuracy">0%</div>
+                        <div class="text-xs font-semibold text-slate-500">Chính xác</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-3">
+                    <button onclick="startGame()" class="btn-bubble px-6 py-3 rounded-xl bg-indigo-600 text-white font-bold shadow-md">
+                        <i class="fa-solid fa-rotate-right mr-1"></i> Chơi lại
+                    </button>
+                    <button onclick="switchTab('theory')" class="btn-bubble px-6 py-3 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold hover:bg-slate-50">
+                        <i class="fa-solid fa-book-open mr-1"></i> Xem lại Lý thuyết
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. DỮ LIỆU LÝ THUYẾT & CÔNG THỨC (MATHJAX)
+        // ==========================================
+        const theoryData = {
+            1: {
+                title: "Chương 1: Hàm số lượng giác và phương trình lượng giác",
+                color: "indigo",
+                sections: [
+                    {
+                        heading: "1. Góc lượng giác & Giá trị lượng giác",
+                        items: [
+                            { label: "Đổi đơn vị", content: "$$180^\\circ = \\pi \\text{ rad} \\implies 1^\\circ = \\frac{\\pi}{180} \\text{ rad}; \\quad 1 \\text{ rad} = \\left(\\frac{180}{\\pi}\\right)^\\circ$$" },
+                            { label: "Hệ thức cơ bản", content: "$$\\sin^2\\alpha + \\cos^2\\alpha = 1 \\quad | \\quad \\tan\\alpha = \\frac{\\sin\\alpha}{\\cos\\alpha} \\quad | \\quad \\cot\\alpha = \\frac{\\cos\\alpha}{\\sin\\alpha}$$ $$1 + \\tan^2\\alpha = \\frac{1}{\\cos^2\\alpha} \\quad | \\quad 1 + \\cot^2\\alpha = \\frac{1}{\\sin^2\\alpha} \\quad | \\quad \\tan\\alpha \\cdot \\cot\\alpha = 1$$" },
+                            { label: "Góc liên quan đặc biệt", content: "Cos đối, Sin bù, Phụ chéo, Hơn kém $\\pi$ tan/cot." }
+                        ]
+                    },
+                    {
+                        heading: "2. Công thức lượng giác trọng tâm",
+                        items: [
+                            { label: "Công thức cộng", content: "$$\\cos(a \\pm b) = \\cos a\\cos b \\mp \\sin a\\sin b$$ $$\\sin(a \\pm b) = \\sin a\\cos b \\pm \\cos a\\sin b$$ $$\\tan(a \\pm b) = \\frac{\\tan a \\pm \\tan b}{1 \\mp \\tan a\\tan b}$$" },
+                            { label: "Công thức nhân đôi", content: "$$\\sin 2a = 2\\sin a\\cos a$$ $$\\cos 2a = \\cos^2 a - \\sin^2 a = 2\\cos^2 a - 1 = 1 - 2\\sin^2 a$$ $$\\tan 2a = \\frac{2\\tan a}{1 - \\tan^2 a}$$" },
+                            { label: "Công thức hạ bậc", content: "$$\\cos^2 a = \\frac{1 + \\cos 2a}{2} \\quad | \\quad \\sin^2 a = \\frac{1 - \\cos 2a}{2}$$" },
+                            { label: "Tích thành tổng", content: "$$\\cos a\\cos b = \\frac{1}{2}[\\cos(a-b) + \\cos(a+b)]$$ $$\\sin a\\sin b = \\frac{1}{2}[\\cos(a-b) - \\cos(a+b)]$$ $$\\sin a\\cos b = \\frac{1}{2}[\\sin(a-b) + \\sin(a+b)]$$" },
+                            { label: "Tổng thành tích", content: "$$\\cos u + \\cos v = 2\\cos\\frac{u+v}{2}\\cos\\frac{u-v}{2}$$ $$\\cos u - \\cos v = -2\\sin\\frac{u+v}{2}\\sin\\frac{u-v}{2}$$ $$\\sin u + \\sin v = 2\\sin\\frac{u+v}{2}\\cos\\frac{u-v}{2}$$ $$\\sin u - \\sin v = 2\\cos\\frac{u+v}{2}\\sin\\frac{u-v}{2}$$" }
+                        ]
+                    },
+                    {
+                        heading: "3. Hàm số lượng giác & Phương trình cơ bản",
+                        items: [
+                            { label: "Tính chẵn lẻ & Chu kì", content: "Hàm lẻ: $y = \\sin x, \\tan x, \\cot x$. Hàm chẵn: $y = \\cos x$.<br>Chu kì: $\\sin x, \\cos x$ có $T = 2\\pi$; $\\tan x, \\cot x$ có $T = \\pi$." },
+                            { label: "Phương trình cơ bản (k ∈ ℤ)", content: "$$\\sin x = \\sin\\alpha \\iff \\left[\\begin{array}{l} x = \\alpha + k2\\pi \\\\ x = \\pi - \\alpha + k2\\pi \\end{array}\\right.$$ $$\\cos x = \\cos\\alpha \\iff x = \\pm\\alpha + k2\\pi$$ $$\\tan x = \\tan\\alpha \\iff x = \\alpha + k\\pi \\quad | \\quad \\cot x = \\cot\\alpha \\iff x = \\alpha + k\\pi$$" }
+                        ]
+                    }
+                ]
+            },
+            2: {
+                title: "Chương 2: Dãy số. Cấp số cộng và cấp số nhân",
+                color: "blue",
+                sections: [
+                    {
+                        heading: "1. Dãy số",
+                        items: [
+                            { label: "Khái niệm", content: "Dãy số là một hàm số $u$ xác định trên tập hợp các số nguyên dương $\\mathbb{N}^*$." },
+                            { label: "Tính tăng/giảm", content: "Tăng nếu $u_{n+1} > u_n \\; \\forall n$; Giảm nếu $u_{n+1} < u_n \\; \\forall n$." },
+                            { label: "Dãy bị chặn", content: "Bị chặn trên ($u_n \\le M$), bị chặn dưới ($u_n \\ge m$), bị chặn ($m \\le u_n \\le M$)." }
+                        ]
+                    },
+                    {
+                        heading: "2. Cấp số cộng (CSC) - Công sai d",
+                        items: [
+                            { label: "Định nghĩa", content: "$$u_{n+1} = u_n + d \\quad (d \\text{ là hằng số})$$" },
+                            { label: "Số hạng tổng quát", content: "$$u_n = u_1 + (n - 1)d \\quad (n \\ge 2)$$" },
+                            { label: "Tính chất", content: "$$u_k = \\frac{u_{k-1} + u_{k+1}}{2} \\quad (k \\ge 2)$$" },
+                            { label: "Tổng n số hạng đầu", content: "$$S_n = \\frac{n(u_1 + u_n)}{2} = \\frac{n[2u_1 + (n - 1)d]}{2}$$" }
+                        ]
+                    },
+                    {
+                        heading: "3. Cấp số nhân (CSN) - Công bội q",
+                        items: [
+                            { label: "Định nghĩa", content: "$$u_{n+1} = u_n \\cdot q \\quad (q \\text{ là hằng số})$$" },
+                            { label: "Số hạng tổng quát", content: "$$u_n = u_1 \\cdot q^{n-1} \\quad (n \\ge 2)$$" },
+                            { label: "Tính chất", content: "$$u_k^2 = u_{k-1} \\cdot u_{k+1} \\quad (k \\ge 2)$$" },
+                            { label: "Tổng n số hạng đầu", content: "Nếu $q \\ne 1$: $$S_n = \\frac{u_1(1 - q^n)}{1 - q}$$ Nếu $q = 1$: $S_n = n \\cdot u_1$." }
+                        ]
+                    }
+                ]
+            },
+            3: {
+                title: "Chương 3: Các số đặc trưng đo xu thế trung tâm của mẫu số liệu ghép nhóm",
+                color: "emerald",
+                sections: [
+                    {
+                        heading: "1. Mẫu số liệu ghép nhóm & Số trung bình",
+                        items: [
+                            { label: "Giá trị đại diện", content: "Nhóm $[a_i ; a_{i+1})$ có giá trị đại diện là: $$c_i = \\frac{a_i + a_{i+1}}{2}$$" },
+                            { label: "Số trung bình (x̄)", content: "$$\\bar{x} = \\frac{m_1c_1 + m_2c_2 + \\dots + m_kc_k}{n} \\quad (n = m_1 + \\dots + m_k)$$" }
+                        ]
+                    },
+                    {
+                        heading: "2. Trung vị (Mₑ) & Tứ phân vị (Q₁, Q₂, Q₃)",
+                        items: [
+                            { label: "Trung vị (Mₑ)", content: "Với nhóm chứa trung vị là $[u_m ; u_{m+1})$: $$M_e = u_m + \\frac{\\frac{n}{2} - C}{n_m} \\cdot (u_{m+1} - u_m)$$ ($C$: tổng tần số các nhóm đứng trước, $n_m$: tần số nhóm chứa trung vị)." },
+                            { label: "Tứ phân vị", content: "$Q_2 = M_e$. Tương tự thay $\\frac{n}{2}$ bằng $\\frac{n}{4}$ để tính $Q_1$ và $\\frac{3n}{4}$ để tính $Q_3$." }
+                        ]
+                    },
+                    {
+                        heading: "3. Mốt (M₀)",
+                        items: [
+                            { label: "Ý nghĩa", content: "Là giá trị có khả năng xuất hiện cao nhất, nằm trong nhóm có tần số lớn nhất ($[u_m ; u_{m+1})$)." },
+                            { label: "Công thức Mốt", content: "$$M_0 = u_m + \\frac{n_m - n_{m-1}}{(n_m - n_{m-1}) + (n_m - n_{m+1})} \\cdot (u_{m+1} - u_m)$$" }
+                        ]
+                    }
+                ]
+            },
+            4: {
+                title: "Chương 4: Quan hệ song song trong không gian",
+                color: "amber",
+                sections: [
+                    {
+                        heading: "1. Đường thẳng và mặt phẳng",
+                        items: [
+                            { label: "Cách xác định mặt phẳng", content: "3 điểm không thẳng hàng; 1 đường thẳng và 1 điểm ngoài nó; 2 đường thẳng cắt nhau; 2 đường thẳng song song." },
+                            { label: "Hai đường thẳng chéo nhau", content: "Là hai đường thẳng không đồng phẳng (không cùng nằm trong bất kì mặt phẳng nào)." }
+                        ]
+                    },
+                    {
+                        heading: "2. Đường thẳng song song mặt phẳng & Hai mặt phẳng song song",
+                        items: [
+                            { label: "Đường thẳng // Mặt phẳng", content: "Nếu $d \\not\\subset (\\alpha)$ và $d \\parallel a$ (với $a \\subset (\\alpha)$) thì $d \\parallel (\\alpha)$." },
+                            { label: "Hai mặt phẳng song song", content: "Nếu $(\\alpha)$ chứa hai đường thẳng cắt nhau $a, b$ cùng song song với $(\\beta)$ thì $(\\alpha) \\parallel (\\beta)$." },
+                            { label: "Định lí Thales trong không gian", content: "Ba mặt phẳng đôi một song song chắn trên hai cát tuyến bất kì những đoạn thẳng tương ứng tỉ lệ." }
+                        ]
+                    },
+                    {
+                        heading: "3. Hình lăng trụ & Phép chiếu song song",
+                        items: [
+                            { label: "Hình lăng trụ", content: "Có hai đáy là hai đa giác bằng nhau nằm trên hai mặt phẳng song song, các mặt bên là hình bình hành." },
+                            { label: "Phép chiếu song song", content: "Bảo toàn tính thẳng hàng, thứ tự 3 điểm, quan hệ song song và tỉ số độ dài của 2 đoạn thẳng cùng nằm trên 1 đường thẳng hoặc song song." }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        // ==========================================
+        // 2. NGÂN HÀNG CÂU HỎI TRẮC NGHIỆM (20 CÂU)
+        // ==========================================
+        const questionBank = [
+            // Chương 1 (5 câu)
+            { ch: 1, q: "Công thức nào sau đây đúng cho $\\sin(a + b)$?", opts: ["$\\sin a\\cos b + \\cos a\\sin b$", "$\\sin a\\cos b - \\cos a\\sin b$", "$\\cos a\\cos b - \\sin a\\sin b$", "$\\cos a\\cos b + \\sin a\\sin b$"], ans: 0, exp: "Công thức cộng: $\\sin(a + b) = \\sin a\\cos b + \\cos a\\sin b$." },
+            { ch: 1, q: "Chu kì tuần hoàn của hàm số $y = \\tan x$ là:", opts: ["$T = 2\\pi$", "$T = \\pi$", "$T = \\frac{\\pi}{2}$", "$T = 4\\pi$"], ans: 1, exp: "Hàm số $y = \\tan x$ và $y = \\cot x$ có chu kì tuần hoàn là $T = \\pi$." },
+            { ch: 1, q: "Đẳng thức nào sau đây là công thức nhân đôi đúng?", opts: ["$\\cos 2a = 1 - 2\\sin^2 a$", "$\\cos 2a = 1 - 2\\cos^2 a$", "$\\sin 2a = \\sin a\\cos a$", "$\\cos 2a = \\sin^2 a - \\cos^2 a$"], ans: 0, exp: "Ta có $\\cos 2a = \\cos^2 a - \\sin^2 a = 2\\cos^2 a - 1 = 1 - 2\\sin^2 a$." },
+            { ch: 1, q: "Nghiệm của phương trình $\\cos x = \\cos\\alpha$ là ($k \\in \\mathbb{Z}$):", opts: ["$x = \\alpha + k2\\pi$ hoặc $x = \\pi - \\alpha + k2\\pi$", "$x = \\pm\\alpha + k2\\pi$", "$x = \\alpha + k\\pi$", "$x = \\pm\\alpha + k\\pi$"], ans: 1, exp: "Phương trình $\\cos x = \\cos\\alpha$ có nghiệm $x = \\pm\\alpha + k2\\pi$." },
+            { ch: 1, q: "Công thức hạ bậc nào sau đây đúng?", opts: ["$\\cos^2 a = \\frac{1 + \\cos 2a}{2}$", "$\\cos^2 a = \\frac{1 - \\cos 2a}{2}$", "$\\sin^2 a = \\frac{1 + \\cos 2a}{2}$", "$\\sin^2 a = 1 + \\cos 2a$"], ans: 0, exp: "Ta có $\\cos^2 a = \\frac{1 + \\cos 2a}{2}$ và $\\sin^2 a = \\frac{1 - \\cos 2a}{2}$." },
+            // Chương 2 (5 câu)
+            { ch: 2, q: "Cho cấp số cộng $(u_n)$ với số hạng đầu $u_1$ và công sai $d$. Công thức $u_n$ ($n \\ge 2$) là:", opts: ["$u_n = u_1 + nd$", "$u_n = u_1 + (n - 1)d$", "$u_n = u_1 \\cdot d^{n-1}$", "$u_n = u_1 - (n - 1)d$"], ans: 1, exp: "Số hạng tổng quát của cấp số cộng là $u_n = u_1 + (n - 1)d$." },
+            { ch: 2, q: "Cho cấp số nhân $(u_n)$ có $u_1 = 2$ và công bội $q = 3$. Giá trị của $u_3$ là:", opts: ["$6$", "$12$", "$18$", "$54$"], ans: 2, exp: "Áp dụng $u_n = u_1 \\cdot q^{n-1} \\implies u_3 = 2 \\cdot 3^2 = 2 \\cdot 9 = 18$." },
+            { ch: 2, q: "Trong một cấp số cộng, tính chất nào sau đây đúng với mọi $k \\ge 2$?", opts: ["$u_k = u_{k-1} + u_{k+1}$", "$u_k = \\frac{u_{k-1} + u_{k+1}}{2}$", "$u_k^2 = u_{k-1} \\cdot u_{k+1}$", "$u_k = u_{k-1} \\cdot u_{k+1}$"], ans: 1, exp: "Với cấp số cộng, mỗi số hạng (trừ số đầu và cuối) bằng trung bình cộng hai số hạng kề nó." },
+            { ch: 2, q: "Tổng $n$ số hạng đầu của một cấp số nhân có công bội $q \\ne 1$ là:", opts: ["$S_n = \\frac{n(u_1 + u_n)}{2}$", "$S_n = \\frac{u_1(1 - q^n)}{1 - q}$", "$S_n = \\frac{u_1(1 - q^{n-1})}{1 - q}$", "$S_n = n \\cdot u_1$"], ans: 1, exp: "Công thức tính tổng $n$ số hạng đầu của CSN ($q \\ne 1$) là $S_n = \\frac{u_1(1 - q^n)}{1 - q}$." },
+            { ch: 2, q: "Dãy số $(u_n)$ được gọi là dãy số tăng nếu với mọi $n \\in \\mathbb{N}^*$ ta có:", opts: ["$u_{n+1} > u_n$", "$u_{n+1} < u_n$", "$u_{n+1} = u_n$", "$u_n > 0$"], ans: 0, exp: "Dãy số tăng khi số hạng sau luôn lớn hơn số hạng trước: $u_{n+1} > u_n \\; \\forall n \\in \\mathbb{N}^*$." },
+            // Chương 3 (5 câu)
+            { ch: 3, q: "Giá trị đại diện $c_i$ của nhóm số liệu $[10 ; 20)$ là:", opts: ["$10$", "$20$", "$15$", "$30$"], ans: 2, exp: "Giá trị đại diện là trung bình cộng hai đầu mút: $c_i = \\frac{10 + 20}{2} = 15$." },
+            { ch: 3, q: "Để tìm nhóm chứa trung vị $M_e$ của mẫu số liệu ghép nhóm cỡ $n$, ta dựa vào tần số tích lũy vượt quá:", opts: ["$\\frac{n}{4}$", "$\\frac{n}{2}$", "$\\frac{3n}{4}$", "$n$"], ans: 1, exp: "Trung vị chia đôi mẫu số liệu nên nhóm chứa trung vị ứng với vị trí $\\frac{n}{2}$." },
+            { ch: 3, q: "Nhóm chứa mốt $M_0$ trong mẫu số liệu ghép nhóm là nhóm có:", opts: ["Giá trị đại diện lớn nhất", "Độ dài nhóm lớn nhất", "Tần số lớn nhất", "Tần số nhỏ nhất"], ans: 2, exp: "Mốt nằm trong nhóm có tần số xuất hiện lớn nhất." },
+            { ch: 3, q: "Trong các tứ phân vị $Q_1, Q_2, Q_3$, giá trị nào luôn bằng trung vị $M_e$?", opts: ["$Q_1$", "$Q_2$", "$Q_3$", "Không có giá trị nào"], ans: 1, exp: "Tứ phân vị thứ hai chính là trung vị của mẫu số liệu: $Q_2 = M_e$." },
+            { ch: 3, q: "Công thức tính số trung bình $\\bar{x}$ của mẫu số liệu ghép nhóm cỡ $n$ là:", opts: ["$\\bar{x} = \\frac{m_1c_1 + \\dots + m_kc_k}{n}$", "$\\bar{x} = \\frac{c_1 + \\dots + c_k}{n}$", "$\\bar{x} = \\frac{m_1 + \\dots + m_k}{k}$", "$\\bar{x} = \\frac{m_1c_1 + \\dots + m_kc_k}{k}$"], ans: 0, exp: "Số trung bình bằng tổng tích (tần số $\\times$ giá trị đại diện) chia cho cỡ mẫu $n$." },
+            // Chương 4 (5 câu)
+            { ch: 4, q: "Hai đường thẳng trong không gian được gọi là chéo nhau nếu:", opts: ["Chúng không có điểm chung", "Chúng không đồng phẳng", "Chúng cắt nhau tại 1 điểm", "Chúng song song với nhau"], ans: 1, exp: "Hai đường thẳng chéo nhau là hai đường thẳng không cùng nằm trong bất kì mặt phẳng nào (không đồng phẳng)." },
+            { ch: 4, q: "Điều kiện để đường thẳng $d$ song song với mặt phẳng $(\\alpha)$ là:", opts: ["$d$ và $(\\alpha)$ không có điểm chung", "$d \\parallel a$ với $a \\subset (\\alpha)$ và $d \\not\\subset (\\alpha)$", "Cả hai đáp án trên đều đúng", "$d$ vuông góc với $(\\alpha)$"], ans: 2, exp: "Theo định nghĩa $d \\parallel (\\alpha)$ khi không có điểm chung, và dấu hiệu nhận biết là $d \\not\\subset (\\alpha)$, $d \\parallel a$ với $a \\subset (\\alpha)$." },
+            { ch: 4, q: "Các mặt bên của hình lăng trụ luôn là hình gì?", opts: ["Hình tam giác", "Hình bình hành", "Hình thang", "Hình chữ nhật"], ans: 1, exp: "Theo định nghĩa hình lăng trụ, các mặt bên đều là hình bình hành." },
+            { ch: 4, q: "Phép chiếu song song KHÔNG bảo toàn tính chất nào sau đây?", opts: ["Tính thẳng hàng của 3 điểm", "Quan hệ song song của 2 đường thẳng", "Độ dài của một đoạn thẳng bất kì", "Tỉ số độ dài 2 đoạn thẳng cùng nằm trên 1 đường thẳng"], ans: 2, exp: "Phép chiếu song song có thể làm thay đổi độ dài đoạn thẳng (như hình vuông chiếu thành hình bình hành)." },
+            { ch: 4, q: "Điều kiện đủ để hai mặt phẳng $(\\alpha)$ và $(\\beta)$ song song với nhau là $(\\alpha)$ chứa hai đường thẳng $a, b$:", opts: ["Cắt nhau và cùng song song với $(\\beta)$", "Song song nhau và cùng song song với $(\\beta)$", "Chéo nhau và cùng song song với $(\\beta)$", "Cùng cắt $(\\beta)$"], ans: 0, exp: "Nếu $(\\alpha)$ chứa hai đường thẳng cắt nhau $a, b$ cùng song song với $(\\beta)$ thì $(\\alpha) \\parallel (\\beta)$." }
+        ];
+
+        // ==========================================
+        // 3. ĐIỀU HƯỚNG GIAO DIỆN & HIỂN THỊ LÝ THUYẾT
+        // ==========================================
+        function switchTab(tab) {
+            const vTheory = document.getElementById('view-theory');
+            const vGame = document.getElementById('view-game');
+            const tTheory = document.getElementById('tab-theory');
+            const tGame = document.getElementById('tab-game');
+
+            if (tab === 'theory') {
+                vTheory.classList.remove('hidden');
+                vGame.classList.add('hidden');
+                tTheory.className = "flex-1 md:flex-none px-5 py-2.5 rounded-xl text-sm font-bold transition-all bg-white text-indigo-700 shadow-sm flex items-center justify-center gap-2";
+                tGame.className = "flex-1 md:flex-none px-5 py-2.5 rounded-xl text-sm font-bold transition-all text-slate-600 hover:text-indigo-600 flex items-center justify-center gap-2";
+                if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise();
+            } else {
+                vTheory.classList.add('hidden');
+                vGame.classList.remove('hidden');
+                tGame.className = "flex-1 md:flex-none px-5 py-2.5 rounded-xl text-sm font-bold transition-all bg-white text-indigo-700 shadow-sm flex items-center justify-center gap-2";
+                tTheory.className = "flex-1 md:flex-none px-5 py-2.5 rounded-xl text-sm font-bold transition-all text-slate-600 hover:text-indigo-600 flex items-center justify-center gap-2";
+            }
+        }
+
+        function showChapter(chNum) {
+            for (let i = 1; i <= 4; i++) {
+                const btn = document.getElementById(`btn-ch-${i}`);
+                if (i === chNum) {
+                    btn.className = "px-4 py-2 rounded-xl font-bold text-sm transition-all bg-indigo-600 text-white shadow-md";
+                } else {
+                    btn.className = "px-4 py-2 rounded-xl font-bold text-sm transition-all bg-white text-slate-600 hover:bg-indigo-50 border border-slate-200";
+                }
+            }
+
+            const data = theoryData[chNum];
+            const container = document.getElementById('chapter-content');
+            let html = `<h2 class="text-xl sm:text-2xl font-extrabold text-indigo-800 mb-6 pb-3 border-b border-indigo-100">${data.title}</h2><div class="space-y-6">`;
+            
+            data.sections.forEach(sec => {
+                html += `<section>
+                    <h3 class="text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> ${sec.heading}
+                    </h3>
+                    <div class="grid grid-cols-1 gap-3">`;
+                sec.items.forEach(item => {
+                    html += `<div class="formula-box p-4 rounded-xl">
+                        <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">${item.label}</div>
+                        <div class="text-sm sm:text-base text-slate-800 leading-relaxed font-medium">${item.content}</div>
+                    </div>`;
+                });
+                html += `</div></section>`;
+            });
+            html += `</div>`;
+            container.innerHTML = html;
+
+            if (window.MathJax && MathJax.typesetPromise) {
+                MathJax.typesetPromise([container]).catch((err) => console.log(err));
+            }
+        }
+
+        // ==========================================
+        // 4. LOGIC TRÒ CHƠI (QUIZ ENGINE)
+        // ==========================================
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let correctCount = 0;
+        let streak = 0;
+        let timerInterval = null;
+        let timeLeft = 25;
+        let answered = false;
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function startGame() {
+            const scope = document.querySelector('input[name="quiz-scope"]:checked').value;
+            let pool = scope === 'all' ? questionBank : questionBank.filter(q => q.ch === parseInt(scope));
+            currentQuestions = shuffleArray(pool);
+            
+            currentIndex = 0;
+            score = 0;
+            correctCount = 0;
+            streak = 0;
+
+            document.getElementById('game-start').classList.add('hidden');
+            document.getElementById('game-result').classList.add('hidden');
+            document.getElementById('game-play').classList.remove('hidden');
+            document.getElementById('q-total').textContent = currentQuestions.length;
+            updateStatsUI();
+            loadQuestion();
+        }
+
+        function resetToStart() {
+            clearInterval(timerInterval);
+            document.getElementById('game-play').classList.add('hidden');
+            document.getElementById('game-result').classList.add('hidden');
+            document.getElementById('game-start').classList.remove('hidden');
+        }
+
+        function updateStatsUI() {
+            document.getElementById('stat-score').textContent = score;
+            document.getElementById('stat-streak').textContent = streak;
+        }
+
+        function loadQuestion() {
+            answered = false;
+            clearInterval(timerInterval);
+            timeLeft = 25;
+            document.getElementById('stat-timer').textContent = timeLeft;
+            document.getElementById('stat-timer-box').classList.remove('timer-danger');
+
+            const q = currentQuestions[currentIndex];
+            document.getElementById('q-current').textContent = currentIndex + 1;
+            document.getElementById('q-chapter-tag').textContent = `Chương ${q.ch}`;
+            document.getElementById('q-text').innerHTML = q.q;
+            document.getElementById('q-feedback').classList.add('hidden');
+            document.getElementById('btn-next').classList.add('hidden');
+
+            const optionsDiv = document.getElementById('q-options');
+            optionsDiv.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            q.opts.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn p-4 rounded-2xl border-2 border-slate-200 bg-white text-left font-medium text-slate-700 hover:border-indigo-400 hover:bg-indigo-50/40 transition flex items-start gap-3";
+                btn.innerHTML = `<span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-bold text-sm flex items-center justify-center shrink-0">${letters[idx]}</span><span>${optText}</span>`;
+                btn.onclick = () => selectAnswer(idx, btn);
+                optionsDiv.appendChild(btn);
+            });
+
+            if (window.MathJax && MathJax.typesetPromise) {
+                MathJax.typesetPromise([document.getElementById('game-play')]).catch((err) => console.log(err));
+            }
+
+            // Bắt đầu đếm ngược
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('stat-timer').textContent = timeLeft;
+                if (timeLeft <= 5) {
+                    document.getElementById('stat-timer-box').classList.add('timer-danger');
+                }
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeout();
+                }
+            }, 1000);
+        }
+
+        function selectAnswer(selectedIdx, btnElement) {
+            if (answered) return;
+            answered = true;
+            clearInterval(timerInterval);
+
+            const q = currentQuestions[currentIndex];
+            const allBtns = document.querySelectorAll('.option-btn');
+            allBtns.forEach(b => b.disabled = true);
+
+            const fbDiv = document.getElementById('q-feedback');
+            const fbTitle = document.getElementById('q-feedback-title');
+            const fbText = document.getElementById('q-feedback-text');
+
+            if (selectedIdx === q.ans) {
+                correctCount++;
+                streak++;
+                const bonus = streak * 10 + timeLeft * 2;
+                score += 100 + bonus;
+                btnElement.classList.remove('border-slate-200', 'bg-white');
+                btnElement.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+                fbDiv.className = "p-4 rounded-xl mb-6 text-sm leading-relaxed border border-emerald-200 bg-emerald-50 text-emerald-800";
+                fbTitle.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Chính xác! (+${100 + bonus} điểm)`;
+            } else {
+                streak = 0;
+                btnElement.classList.remove('border-slate-200', 'bg-white');
+                btnElement.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-800');
+                allBtns[q.ans].classList.remove('border-slate-200', 'bg-white');
+                allBtns[q.ans].classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+                fbDiv.className = "p-4 rounded-xl mb-6 text-sm leading-relaxed border border-rose-200 bg-rose-50 text-rose-800";
+                fbTitle.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> Chưa chính xác!`;
+            }
+
+            fbText.innerHTML = q.exp;
+            fbDiv.classList.remove('hidden');
+            document.getElementById('btn-next').classList.remove('hidden');
+            if (window.MathJax && MathJax.typesetPromise) {
+                MathJax.typesetPromise([fbDiv]).catch((err) => console.log(err));
+            }
+            updateStatsUI();
+        }
+
+        function handleTimeout() {
+            answered = true;
+            streak = 0;
+            const q = currentQuestions[currentIndex];
+            const allBtns = document.querySelectorAll('.option-btn');
+            allBtns.forEach(b => b.disabled = true);
+            allBtns[q.ans].classList.remove('border-slate-200', 'bg-white');
+            allBtns[q.ans].classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+
+            const fbDiv = document.getElementById('q-feedback');
+            fbDiv.className = "p-4 rounded-xl mb-6 text-sm leading-relaxed border border-amber-200 bg-amber-50 text-amber-800";
+            document.getElementById('q-feedback-title').innerHTML = `<i class="fa-solid fa-hourglass-end mr-1"></i> Hết thời gian!`;
+            document.getElementById('q-feedback-text').innerHTML = q.exp;
+            fbDiv.classList.remove('hidden');
+            document.getElementById('btn-next').classList.remove('hidden');
+            if (window.MathJax && MathJax.typesetPromise) {
+                MathJax.typesetPromise([fbDiv]).catch((err) => console.log(err));
+            }
+            updateStatsUI();
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < currentQuestions.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('game-play').classList.add('hidden');
+            document.getElementById('game-result').classList.remove('hidden');
+            const total = currentQuestions.length;
+            const accuracy = Math.round((correctCount / total) * 100);
+
+            document.getElementById('res-score').textContent = score;
+            document.getElementById('res-correct').textContent = `${correctCount}/${total}`;
+            document.getElementById('res-accuracy').textContent = `${accuracy}%`;
+
+            const msg = document.getElementById('res-message');
+            if (accuracy === 100) msg.textContent = "Xuất sắc tuyệt đối! Bạn nắm rất vững kiến thức Toán 11.";
+            else if (accuracy >= 75) msg.textContent = "Làm tốt lắm! Ôn thêm một chút nữa là đạt điểm tối đa.";
+            else msg.textContent = "Cố gắng lên! Hãy xem lại tab Lý thuyết để ghi nhớ công thức nhé.";
+        }
+
+        // Khởi tạo mặc định Chương 1 khi mở trang
+        window.onload = () => {
+            showChapter(1);
+        };
+    </script>
+</body>
+</html>
